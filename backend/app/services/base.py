@@ -3,7 +3,20 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.store import store
+from app.store import stamp, store
+
+
+class DomainError(Exception):
+    """Business rule rejection carrying the entry that explains the refusal."""
+
+    def __init__(self, message: str, entry: dict[str, Any] | None = None):
+        super().__init__(message)
+        self.entry = entry
+
+
+def next_id(rows: list[dict[str, Any]]) -> int:
+    """Next id for a row set; ids are only required to be unique per module."""
+    return max((int(row.get("id", 0)) for row in rows), default=0) + 1
 
 
 class BaseModuleService:
@@ -32,9 +45,15 @@ class BaseModuleService:
                     row for row in rows
                     if expected.casefold() in str(row.get(field, "")).casefold()
                 ]
-        if keyword and self.LIST_FIELDS:
-            field = self.LIST_FIELDS[0]
-            rows = [row for row in rows if keyword.casefold() in str(row.get(field, "")).casefold()]
+        if keyword:
+            fields = self.LIST_FIELDS
+            rows = [
+                row for row in rows
+                if any(
+                    keyword.casefold() in str(row.get(field, "")).casefold()
+                    for field in fields
+                )
+            ]
         if status:
             rows = [row for row in rows if row.get("status") == status]
         total = len(rows)
@@ -44,25 +63,30 @@ class BaseModuleService:
     def get_entry(self, entry_id: int) -> dict[str, Any] | None:
         return store.find(self.MODULE, entry_id)
 
-    def create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
+    def create_entry(
+        self, values: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, list[str], str | None]:
         with store.edit(self.MODULE):
             return self._create_entry(values)
 
-    def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
+    def _create_entry(
+        self, values: dict[str, Any]
+    ) -> tuple[dict[str, Any] | None, list[str], str | None]:
         missing = [
             field for field in self.REQUIRED_FIELDS
             if not str(values.get(field) or "").strip()
         ]
         if missing:
-            return None, missing
+            return None, missing, None
         rows = store.rows(self.MODULE)
-        entry = {"id": max((int(row.get("id", 0)) for row in rows), default=0) + 1}
+        entry = {"id": next_id(rows)}
         entry.update({field: values.get(field) for field in self.LIST_FIELDS})
         entry["status"] = self.STATUS_ORDER[0]
         entry["pending"] = True
         entry["abnormal"] = False
         rows.append(entry)
-        return entry, []
+        stamp(entry)
+        return entry, [], None
 
     def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
         with store.edit(self.MODULE):
@@ -86,6 +110,7 @@ class BaseModuleService:
         entry["status"] = target
         entry["pending"] = target not in ("已确认", self.STATUS_ORDER[-1])
         entry["abnormal"] = action in self.NEGATIVE_ACTIONS
+        stamp(entry)
         return entry, f"{self.ENTITY}已{action}"
 
     def domain_snapshot(self) -> dict[str, Any]:

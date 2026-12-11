@@ -3,4 +3,6 @@ from __future__ import annotations
 
 from app.routers import business, resource
 
-ROUTERS = [resource, business]
+# 固定路径的跨模块路由必须先注册：资源路由的 /api/{module}/{entry_id}
+# 会把 /api/business/change-hold-plan 这类两段路径当成记录详情截走。
+ROUTERS = [business, resource]

@@ -251,3 +251,59 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* 称重联批量结清 */
+.weigh-panel {
+  margin-top: 20px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.weigh-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.weigh-query {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.weigh-query label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.weigh-query input,
+.weigh-panel td input {
+  font: inherit;
+  border: 1px solid #9eafa4;
+  border-radius: 6px;
+  padding: 6px 8px;
+  max-width: 8em;
+}
+.weigh-evidence {
+  min-width: 16em;
+  color: #344e40;
+}
+.weigh-message {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdf1dc;
+  border: 1px solid #e6c690;
+  font-size: 13px;
+}
+.weigh-message[data-ok='true'] {
+  background: #e6f2e4;
+  border-color: #a7cba2;
+}
+.weigh-actions {
+  margin-top: 12px;
+}

@@ -22,6 +22,9 @@ from app.services.handover import HandoverService
 from app.services.seasonplan import SeasonplanService
 from app.services.cropyield import CropyieldService
 from app.services.soil import SoilService
+from app.services.weighslip import WeighslipService
+from app.services.settlement import SettlementService
+from app.services.correction import CorrectionService
 
 SERVICES: dict[str, BaseModuleService] = {
     "field": FieldService(),
@@ -43,8 +46,16 @@ SERVICES: dict[str, BaseModuleService] = {
     "handover": HandoverService(),
     "seasonplan": SeasonplanService(),
     "cropyield": CropyieldService(),
+    "weighslip": WeighslipService(),
+    "settlement": SettlementService(),
+    "correction": CorrectionService(),
     "soil": SoilService(),
 }
+
+
+from app.services import settlement as _settlement
+
+_settlement.register(SERVICES)
 
 
 def service_for(module: str) -> BaseModuleService | None:

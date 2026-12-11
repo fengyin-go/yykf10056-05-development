@@ -69,6 +69,38 @@ export async function loadOverview(): Promise<OverviewResult> {
   return await response.json()
 }
 
+/** 称重联批量结清：按车各田提交实称重量，返回逐田可办或等待的凭据。 */
+export async function settleWeighBatch(payload: {
+  车辆编号: string
+  趟次?: string
+  田块: { 田块编号: string; 趟次?: string; 实称重量公斤?: string | number }[]
+  操作人?: string
+  备注说明?: string
+}): Promise<Record<string, unknown>> {
+  const response = await request('/api/business/weigh-settle', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  if (!response.ok) throw new Error('批量结清提交失败')
+  return response.json()
+}
+
+/** 称重联同车分田账本 */
+export async function loadWeighLedger(truck: string, trip?: string): Promise<Record<string, unknown>> {
+  const query = new URLSearchParams({ truck })
+  if (trip) query.set('trip', trip)
+  const response = await request(`/api/business/weigh-ledger?${query}`)
+  if (!response.ok) throw new Error('称重账本读取失败')
+  return response.json()
+}
+
+/** 收获安排凭实收结清联核验 */
+export async function loadHarvestSettlement(harvestId: number): Promise<Record<string, unknown>> {
+  const response = await request(`/api/business/harvest-settlement/${harvestId}`)
+  if (!response.ok) throw new Error('实收结清联读取失败')
+  return response.json()
+}
+
 /** 跨模块业务 API */
 export async function fetchBusinessApi(endpoint: string): Promise<Record<string, unknown>> {
   const response = await request(`/api/business/${endpoint}`)
@@ -93,6 +125,14 @@ export const CROSS_MODULE_MAP: Record<string, Array<{ label: string; endpoint: s
   ],
   harvest: [
     { label: '仓储入库建议', endpoint: 'harvest-storage' },
+    { label: '实收结清联', endpoint: 'harvest-settlement' },
+    { label: '收尾核验', endpoint: 'harvest-completion' },
+  ],
+  weighslip: [
+    { label: '同车分田账本', endpoint: 'weigh-ledger' },
+  ],
+  settlement: [
+    { label: '称重联原始凭据', endpoint: 'weigh-slip' },
   ],
   drying: [
     { label: '水分质检建议', endpoint: 'drying-quality' },

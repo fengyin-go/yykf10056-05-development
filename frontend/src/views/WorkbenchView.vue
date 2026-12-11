@@ -103,6 +103,8 @@
       </div>
       <pre v-if="crossResult" class="cross-result" data-testid="cross-result">{{ formattedResult }}</pre>
     </div>
+
+    <WeighBatchPanel v-if="meta.key === 'weighslip'" />
   </section>
 </template>
 
@@ -117,6 +119,7 @@ import {
   runAction as applyAction,
   CROSS_MODULE_MAP,
 } from '@/api/backend-service'
+import WeighBatchPanel from '@/components/WeighBatchPanel.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
